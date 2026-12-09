@@ -187,30 +187,31 @@ See [`docs/benchmark.md`](benchmark.md) for more details.
   - [x] Decide which tool answers which question, and document it in `benchmarks/performance/BENCHMARK_TOOLS_GUIDE.md`
 ### 6.4 Data layout
 
-Steps marked *bit-identical* must leave the physics regression test exactly unchanged.
-
 - [ ] **Data layout optimisation** *(own branch `feature/soa-layout`; compare current pointers → contiguous AoS → SoA)*:
-  - [ ] **Narrow phase and response on indices:** free functions per shape pair instead of virtual calls *(bit-identical)*
+  - [x] **Narrow phase and response on indices:** free functions per shape pair instead of virtual calls
     - [x] Pair tests and narrow phase on shape values (`SphereShape`, `AABBShape`, `PlaneShape`); the `Object` overloads become wrappers, so existing tests are unchanged
     - [x] Remove the redundant `getNormalised()` calls on `PlaneShape` (already unit vectors)
     - [x] Contact response (`computeContactForce`, `reboundCollision`, `positionCorrection`) on values instead of `Object&`
     - [x] Remove `Contact::A` / `Contact::B` (written, never read)
-  - [ ] **Contiguous hot data (AoS):** `std::vector<Body>` (position, velocity, acceleration, inverse mass, radius, flags) in `PhysicsWorld`, behind accessors `pos(i)`, `vel(i)`...
-    - [ ] `Object` becomes a handle (world + index) with the same getters/setters; `id → index` map for `removeObject`
-      - [ ] Handle first on the current storage *(bit-identical)*: `BodyId addObject(const Object&)`, `body(id)`; migrate GUI, CLI, `main.cpp`, examples, benchmarks, tests; remove `getObject()` returning `Object*`
-    - [ ] Integrators (Euler, Verlet, RK4) loop over indices
-    - [ ] Pair loop in the same order (pairs i < j) *(bit-identical)*; CSV output keyed by id instead of `Object*`
-    - [ ] `removeObject` keeps the order of the other bodies; no add or remove during `run()`
-    - [ ] Benchmark: pointers vs AoS
+  - [ ] **Contiguous hot data (AoS):** `std::vector<Body>` (position, velocity, acceleration, inverse mass, size, flags) in `PhysicsWorld` next to `std::vector<Object*>` (same index), behind accessors `pos(i)`, `vel(i)`...
+    - [x] `Body` struct, `bodies` and accessors in `physicsWorld.hpp`
+    - [ ] `loadBodies()` at the start of `integrate()` (resize, copy from `objects`), `storeBodies()` at the end (copy position and velocity back); outside code (GUI, CLI, examples, tests) keeps using `Object*`
+    - [ ] Gravity, integrators (Euler, Verlet, RK4) and collision response loop over `bodies`
+    - [ ] Pair loop in the same order (pairs i < j); narrow phase on `shapeOf(*objects[i])` with the position from `bodies[i]`
+    - [ ] Benchmark: pointers vs AoS, including the cost of the two copies at small N
+    - [ ] Only if the copies cost too much: `Object` becomes a handle (world + id), `id → index` map, outside code migrated
   - [ ] **Broad phases** read arrays (positions, radii) instead of `std::vector<Object*>`
-  - [ ] **SoA:** same accessors, storage split into one array per field; benchmark AoS vs SoA *(bit-identical)*
-  - [ ] **Split x / y / z** into aligned arrays, then check vectorisation (MAQAO, `-fopt-info-vec`) *(bit-identical)*
+  - [ ] **SoA:** same accessors, storage split into one array per field; benchmark AoS vs SoA
+  - [ ] **Split x / y / z** into aligned arrays, then check vectorisation (MAQAO, `-fopt-info-vec`)
     - [ ] Preallocated RK4 / Verlet buffers in SoA form (`integrateRK4` still allocates 5 vectors per step)
     - [ ] Loops written with `std::span` + `__restrict`
-  - [ ] **Collisions per shape pair** *(results change: validate on the physics benchmarks, not bit for bit)*
+  - [ ] **Collisions per shape pair** 
     - [ ] Two passes: detection per shape pair (vectorised sphere-sphere test) → contact list → sequential resolution
     - [ ] Contact forces mode: each pair computed once, ±F (Newton's third law)
     - [ ] Fixed bodies stored at the end of the arrays, so integrators loop without a test
+  - [ ] Implement other broad phases approach under SoA formalism
+    - [ ] Grid
+    - [ ] Sweep & Prune
   - [ ] **Clean-up:** remove the virtual collision methods, `Object::integrate` and the unused `force` / `torque`
 
 ### 6.5 SIMD and OpenMP

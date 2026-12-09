@@ -16,6 +16,7 @@
 #include "world/solver.hpp"
 
 #include <algorithm>
+#include <cstdint>
 #include <fstream>
 #include <unordered_map>
 #include <variant>
@@ -23,6 +24,16 @@
 
 /// Broad-phase implementations; only the one selected in Config is constructed.
 using BroadPhase = std::variant<BroadCollisionBrut, BroadCollisionGrid, BroadCollisionSweepPrune>;
+
+/// Hot data of one object: what every step reads. `bodies[i]` mirrors `objects[i]` during a step;
+/// everything else (shape, material, name, AABB / plane sizes) stays in the Object.
+struct Body
+{
+    Vector3D position, velocity, acceleration;
+    decimal  invMass; // 0 = fixed
+    decimal  size;    // sphere radius; AABB and plane sizes are read from objects[i]
+    uint8_t  flags;   // fixed, ...
+};
 
 /**
  * @class PhysicsWorld
@@ -37,7 +48,8 @@ struct PhysicsWorld
 private:
     // World
     Config&                                    config = Config::get();
-    std::vector<Object*>                       objects;
+    std::vector<Object*>                       objects; // owned; read by everything outside a step
+    std::vector<Body>                          bodies;  // same index as objects; read within a step
     std::ofstream                              objectFile;
     std::unordered_map<Object*, std::ofstream> motionFiles;
 
@@ -57,6 +69,11 @@ private:
     std::vector<MotionCSV>                        motionBuffer;
     void                                          flushMotionBuffer();
     void                                          resetBroadPhase();
+    /// Start of integrate(): resize bodies to objects, copy position, velocity, inverse mass, size and
+    /// flags from objects[i] (picks up changes made between steps by the GUI, CLI...).
+    void loadBodies();
+    /// End of integrate(): copy position and velocity back into objects[i].
+    void storeBodies();
     const std::vector<std::pair<size_t, size_t>>& getBroadPairs() const;
 
 public:
@@ -71,6 +88,19 @@ public:
         (*this).initialise();
     }
     ~PhysicsWorld() { clearObjects(); };
+    /// @}
+
+    // ============================================================================
+    /// @name Body
+    // ============================================================================
+    /// @{
+    Vector3D& pos(size_t i) { return bodies[i].position; }
+    Vector3D& vel(size_t i) { return bodies[i].velocity; }
+    Vector3D& acc(size_t i) { return bodies[i].acceleration; }
+    decimal&  invM(size_t i) { return bodies[i].invMass; }
+    decimal&  size(size_t i) { return bodies[i].size; }
+    uint8_t&  flags(size_t i) { return bodies[i].flags; }
+
     /// @}
 
     // ============================================================================
@@ -112,9 +142,9 @@ public:
     /// Re-initialise PhysicsWorld
     void resetAcc()
     {
-        for (auto* obj : objects)
+        for (auto& body : bodies)
         {
-            obj->setAcceleration(Vector3D(0_d));
+            body.acceleration = Vector3D(0_d);
         }
     }
 

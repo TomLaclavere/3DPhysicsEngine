@@ -5,7 +5,7 @@
  *
  * Uses setSimplifiedCollision(false): collision response is a continuous
  * spring-damper force (Hooke + viscous damping + Coulomb friction).
- * Because the force is smooth, the integrator convergence order is visible —
+ * Because the force is smooth, the integrator convergence order is visible -
  * unlike the impulse benchmark where O(dt) contact-timing error hides it.
  *
  * Parameters: sphere z0=20 m, radius=2 m, mass=1 kg, k=10000 N/m, zeta=0.05
@@ -160,9 +160,7 @@ static std::vector<decimal> computeReferencePeaks(decimal totalTime)
         prevVz = vz;
     }
 
-    world.clearObjects();
-    delete sphere;
-    delete ground;
+    world.clearObjects(); // also deletes sphere and ground
     return peaks;
 }
 
@@ -239,7 +237,7 @@ static ConvResult runConvergence(const std::string& solver, decimal dt, size_t m
                 E_flight_ref = E;
         }
 
-        // Apex — compare height against reference
+        // Apex - compare height against reference
         if (prevVz > 0_d && vz <= 0_d && bounced)
         {
             if (apexCount < int(refPeaks.size()) && refPeaks[apexCount] > 0_d)
@@ -278,9 +276,7 @@ static ConvResult runConvergence(const std::string& solver, decimal dt, size_t m
     }
 
     result.cpuUs = timer.elapsedMicroseconds();
-    world.clearObjects();
-    delete sphere;
-    delete ground;
+    world.clearObjects(); // also deletes sphere and ground
     return result;
 }
 
@@ -336,9 +332,7 @@ static StabResult runStability(const std::string& solver, decimal dt, decimal k,
         }
     }
 
-    world.clearObjects();
-    delete sphere;
-    delete ground;
+    world.clearObjects(); // also deletes sphere and ground
     return result;
 }
 

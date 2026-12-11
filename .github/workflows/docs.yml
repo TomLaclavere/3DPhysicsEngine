@@ -9,6 +9,11 @@ permissions:
     pages: write
     id-token: write
 
+# One deployment at a time, so an older run cannot overwrite a newer site.
+concurrency:
+    group: pages
+    cancel-in-progress: false
+
 jobs:
     build-docs:
         runs-on: ubuntu-latest

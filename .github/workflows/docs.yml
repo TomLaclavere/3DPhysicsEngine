@@ -24,6 +24,9 @@ jobs:
             - name: Generate documentation
               run: doxygen Doxyfile
 
+            - name: Add landing page (link previews)
+              run: cp -r docs/landing docs/html/landing
+
             - name: Upload Pages artifact
               uses: actions/upload-pages-artifact@v3
               with:

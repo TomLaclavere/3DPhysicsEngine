@@ -13,7 +13,7 @@
  */
 #include "objects/sphere.hpp"
 
-#include "collision/broad_collision.hpp"
+#include "collision/broad_collision_pairs.hpp"
 #include "collision/narrow_collision.hpp"
 #include "objects/object.hpp"
 
@@ -21,9 +21,6 @@
 
 //  Getters
 ObjectType Sphere::getType() const { return ObjectType::Sphere; }
-Vector3D   Sphere::getCenter() const { return getPosition(); }
-decimal    Sphere::getDiameter() const { return getSize().getX(); }
-decimal    Sphere::getRadius() const { return getDiameter() * 0.5_d; }
 decimal    Sphere::getVolume() const
 {
     decimal radius = getRadius();
@@ -41,19 +38,25 @@ void Sphere::setMaterial(const Material& mat)
 /**
  * @brief Checks broad collision between two Sphere.s
  */
-bool Sphere::checkSphereCollision(const Sphere& Sphere) { return BroadCollision::isColliding(*this, Sphere); }
+bool Sphere::checkSphereCollision(const Sphere& Sphere)
+{
+    return BoundingSphereTest::isColliding(*this, Sphere);
+}
 
 /**
  * @brief Checks broad collision between an Sphere and an AABB.
  */
-bool Sphere::checkSphereAABBCollision(const AABB& aabb) { return BroadCollision::isColliding(*this, aabb); }
+bool Sphere::checkSphereAABBCollision(const AABB& aabb)
+{
+    return BoundingSphereTest::isColliding(*this, aabb);
+}
 
 /**
  * @brief Checks broad collision between an Sphere and a finite plane.
  */
 bool Sphere::checkSpherePlaneCollision(const Plane& plane)
 {
-    return BroadCollision::isColliding(*this, plane);
+    return BoundingSphereTest::isColliding(*this, plane);
 }
 
 /**

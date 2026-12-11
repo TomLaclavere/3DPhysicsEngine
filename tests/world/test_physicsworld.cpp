@@ -147,7 +147,7 @@ TEST(PhysicsWorldTest, IntegrateEuler)
     // Fixed object must not move when called via the loop
     Sphere fixed(Vector3D(0_d, 0_d, 5_d));
     fixed.setAcceleration(Vector3D(0_d, 0_d, -9.81_d));
-    // integrateEuler itself has no fixed check — the caller's loop skips fixed;
+    // integrateEuler itself has no fixed check - the caller's loop skips fixed;
     // here we just verify the math on a second call
     world.integrateEuler(fixed, dt);
     EXPECT_DECIMAL_EQ(fixed.getVelocity().getZ(), -0.981_d);
@@ -401,7 +401,7 @@ TEST(PhysicsWorldTest, IntegrateWithoutCollisions)
 }
 
 // --------------------------------------------------------------------------
-//  Contact forces (applyContactForces, applyContact, applyForces, computeAcceleration non-simplified)
+//  Contact forces (applyContactForces, applyContact, applyForces, computeAccelerations non-simplified)
 // --------------------------------------------------------------------------
 
 TEST(PhysicsWorldTest, ApplyContactAndForces)
@@ -421,16 +421,17 @@ TEST(PhysicsWorldTest, ApplyContactAndForces)
     s2->setAcceleration(Vector3D(0_d));
     world.addObject(s1);
     world.addObject(s2);
+    world.updateBroadPhase();
 
     // applyContact applies contact forces directly
     world.applyContact();
     EXPECT_NE(s1->getAcceleration().getNorm(), 0_d);
     EXPECT_NE(s2->getAcceleration().getNorm(), 0_d);
 
-    // computeAcceleration in non-simplified mode includes contact
-    s1->setAcceleration(Vector3D(0_d));
-    Vector3D acc = world.computeAcceleration(*s1);
-    EXPECT_NE(acc.getNorm(), 0_d);
+    // computeAccelerations in non-simplified mode includes contact, opposite on the two equal masses
+    world.computeAccelerations();
+    EXPECT_NE(s1->getAcceleration().getNorm(), 0_d);
+    EXPECT_NEAR((s1->getAcceleration() + s2->getAcceleration()).getNorm(), 0_d, 1e-12);
 
     // applyForces runs both gravity and contact
     s1->setAcceleration(Vector3D(0_d));
@@ -505,7 +506,7 @@ TEST(PhysicsWorldTest, Run)
 }
 
 // --------------------------------------------------------------------------
-//  integrate() with fixed objects — covers continue branches (536, 548, 571, 579)
+//  integrate() with fixed objects - covers continue branches (536, 548, 571, 579)
 // --------------------------------------------------------------------------
 
 TEST(PhysicsWorldTest, IntegrateWithFixedObjects)
@@ -585,7 +586,7 @@ TEST(PhysicsWorldTest, NonSimplifiedVerletRK4)
 }
 
 // --------------------------------------------------------------------------
-//  solveCollisions() — called from integrate() when two spheres collide
+//  solveCollisions() - called from integrate() when two spheres collide
 // --------------------------------------------------------------------------
 
 TEST(PhysicsWorldTest, SolveCollisions)

@@ -5,7 +5,7 @@
 
 ---
 
-## Phase 1: Setup and General Architecture ✅
+## Phase 1: Setup and General Architecture
 
 - [x] Initialize GitHub repository
 - [x] Define project structure
@@ -14,7 +14,7 @@
 
 ---
 
-## Phase 2: Setup & Maths Foundations ✅
+## Phase 2: Setup & Maths Foundations
 
 - [x] **Maths Library:** Implement or integrate 3D maths types: `vec3` for 3D vectors, matrices, and quaternion for rotation.
   - [x] **Vector3D:** Implement basic vector operations (addition, subtraction, scalar multiplication, dot product, cross product).
@@ -42,7 +42,7 @@
 
 ---
 
-## Phase 3: Rigid Body Dynamics & Physics World ✅
+## Phase 3: Rigid Body Dynamics & Physics World
 
 - [x] **Core Setup:**
   - [x] **Physical constants**
@@ -91,11 +91,11 @@
   - [x] **Contact forces mode:** Hooke restoring force + viscous damping + Coulomb friction
   - [x] **Position correction** to prevent interpenetration drift
   - [x] **Runtime switch** between impulse and contact forces modes
-- [ ] **Validation & Release:**
+- [x] **Validation & Release:**
   - [x] **Standard testing:** reference scenes, physical validity
   - [x] **Check energy conservation**
-  - [ ] **Documentation:**
-    - [ ] *Doxygen & GitHub Pages*
+  - [x] **Documentation:**
+    - [x] *Doxygen & GitHub Pages*
     - [x] *Installation & Usage guides*
     - [x] *GitHub notes*
 
@@ -134,30 +134,56 @@ See [`docs/benchmark.md`](benchmark.md) for more details.
 
 - [x] **Brainstorm on ROADMAP**
 - [x] **Brainstorm on To-Do-List**
-- [ ] **Tools implementation:**
+- [x] **Tools implementation:** (see `benchmarks/performance/BENCHMARK_TOOLS_GUIDE.md`)
   - [x] Reproducible benchmark simulation script
     - [x] Simulation code (similar than examples)
     - [x] Recompilation with proper flags (compiler optimisation, release build, precision, ...)
     - [x] Benchmark parameters (Number of Simulation, Number of objects, timestep, integrator, ...)
     - [x] Saving tools
-  - [ ] **Analysis tools wrappers :**
+  - [x] **Analysis tools wrappers :**
     - [x] perf
-    - [ ] malt
-    - [ ] maqao
-  - [ ] Plotting tools
-- [ ] **Reference bencharks:**
-  - [ ] Scalar reference case
-  - [ ] Compiler-optimised single-core
-- [ ] **Add GitHub flag to keep the current status of software as reference**
-- [ ] **Data layout optimisation:**
-  - [ ] Evaluate SoA vs AoS based on memory access patterns and SIMD efficiency
-  - [ ] Optimise memory layout if SoA improves cache efficiency
+    - [x] malt
+    - [x] maqao
+  - [x] Plotting tools
+- [x] **Reference bencharks:**
+  - [x] Scalar reference case
+  - [x] Compiler-optimised single-core
+- [x] **Add GitHub flag to keep the current status of software as reference**
+- [x] **Optimisation workflow:**
+  - [x] Performance log (`docs/performance_logs.md`): one line per optimisation - before, after, gain, commit
+- [ ] **Bonus:** Create InfPlane object, to simplify creation of the ground
+- [x] **Quick wins (from the baseline profile):**
+  - [x] Remove the per-step heap allocations (`prevAcc` / `nextAcc` in `PhysicsWorld::integrateVerlet`; check Euler and RK4)
+  - [x] Let small accessors inline (`Sphere::getRadius`, `getCenter`, `Object::getPosition`): move them to headers or enable LTO (`-flto`)
+- [x] **Broad-phase acceleration** *(algorithmic: O(N²) → ~O(N), largest gain at large N)*:
+  - [x] Uniform spatial grid or sweep-and-prune instead of testing every pair
+  - [x] Extend the benchmark sweep to N = 10³ - 10⁴
+- [ ] **Google Benchmark** *(next step; compared with the in-house benchmark, `scripts/benchmark.sh`)*:
+  - [x] Add it with CMake `FetchContent`, behind an option (`3DPE_BUILD_GBENCH`)
+  - [x] Benchmark one simulation step on the same random 3D cloud scene, per broad phase, N from 1 to 10⁴: both tools call the same functions (`benchmarks/performance/scenario.hpp`), including the timed one (`runSteps`), same points run by `scripts/benchmark.sh`
+  - [x] Compare with `scripts/benchmark.sh` at the same (solver, broad phase, dt, N): step time, run-to-run variation, total run duration; explain the differences (warm-up, number of iterations, timer, `DoNotOptimize`)
+  - [x] Decide which tool answers which question, and document it in `benchmarks/performance/BENCHMARK_TOOLS_GUIDE.md`
+- [ ] **Data layout optimisation** *(own branch; compare current pointers → contiguous AoS → SoA)*:
+  - [ ] **Decide the scope:** spheres + static planes first, or every shape; impulse mode only, or contact forces too
+  - [ ] **Safety net before refactoring:**
+    - [x] Benchmark of the current layout (random 3D cloud, N up to 10⁴)
+    - [x] Profile at N = 1000 (`profile.sh --n-objects 1000`) to know the share of integration vs collisions
+    - [x] Test: Grid and SweepPrune return the same pairs as brute force
+    - [ ] Physics regression test: fixed scene, K steps, final positions compared to a reference file
+  - [ ] **Contiguous hot data (AoS):** `std::vector<Body>` (position, velocity, acceleration, inverse mass, radius, flags) in `PhysicsWorld`, behind accessors `pos(i)`, `vel(i)`...
+    - [ ] `Object` becomes a handle (world + index) with the same getters/setters; `id → index` map for `removeObject`
+    - [ ] Integrators (Euler, Verlet, RK4) loop over indices
+  - [ ] **Broad phases** read arrays (positions, radii) instead of `std::vector<Object*>`
+  - [ ] **Narrow phase and response** on indices: free functions per shape pair instead of virtual calls
+  - [ ] **SoA:** same accessors, storage split into one array per field; benchmark AoS vs SoA
+  - [ ] **Split x / y / z** into aligned arrays, then check vectorisation (MAQAO, `-fopt-info-vec`)
 - [ ] **SIMD Vectorisation:**
   - [ ] Vectorise `Vector3D` inner operations (AVX2 / SSE)
   - [ ] Evaluate auto-vectorisation via compiler reports (`-fopt-info-vec`)
   - [ ] Manual intrinsics if auto-vectorisation is insufficient (Eve ?)
 - [ ] **OpenMP Parallelisation:**
   - [ ] OpenMP / TBB
+  - [ ] Add a thread-count dimension to the benchmark (`--threads`, `OMP_NUM_THREADS`, `OMP_PLACES=cores`, `OMP_PROC_BIND=close`): P-cores first, then hyper-threading and E-cores measured separately
   - [ ] Parallelise force computation loop over objects
   - [ ] Parallelise broad-phase pair checks
   - [ ] Handle thread safety for shared state (contact list, Config)
@@ -187,7 +213,7 @@ See [`docs/benchmark.md`](benchmark.md) for more details.
   - [ ] Data transfer: host → device (object list), device → host (contact list)
   - [ ] Minimise host–device transfer overhead (pinned memory, async transfers)
 - [ ] **Optimisation:**
-  - [ ] **Profiling:** NSight Compute / rocprof — thread occupancy, memory bandwidth
+  - [ ] **Profiling:** NSight Compute / rocprof - thread occupancy, memory bandwidth
   - [ ] **Tuning:** block sizes, shared memory usage, warp divergence
 - [ ] **Benchmarks:**
   - [ ] Throughput: GPU vs CPU broad-phase for N = 10³, 10⁴, 10⁵ object pairs
@@ -321,9 +347,9 @@ See [`docs/benchmark.md`](benchmark.md) for more details.
   - [ ] VTK or HDF5 output (ParaView-compatible) alongside existing CSV
   - [ ] HDF5 for large-scale runs (> 10⁴ objects, long durations)
 - [ ] **Optional real-time rendering:**
-  - [ ] Choice of graphics layer: GLFW + OpenGL, Vulkan, or VTK / ParaView
-  - [ ] **Basic geometry:** spheres, boxes, planes
-  - [ ] **Basic shaders**
+  - [x] Choice of graphics layer: GLFW + OpenGL, Vulkan, or VTK / ParaView → raylib (CSV replay viewer, `src/viewer/`)
+  - [x] **Basic geometry:** spheres, boxes, planes
+  - [x] **Basic shaders**
   - [ ] **Physics–rendering synchronisation:** decouple simulation FPS from rendering FPS
   - [ ] **Camera control:** WASD + mouse
   - [ ] **Graphical interface:**
@@ -332,7 +358,7 @@ See [`docs/benchmark.md`](benchmark.md) for more details.
   - [ ] **Debug tools:**
     - [ ] Overlay: FPS, object state, contact normals
     - [ ] Runtime parameter tweaking
-    - [ ] Test scenes: towers, balls, pendulums — visual regression tests
+    - [ ] Test scenes: towers, balls, pendulums - visual regression tests
 - [ ] **Validation & Release:**
   - [ ] **Standard testing:** reference scenes, physical validity
   - [ ] **Documentation:**
@@ -344,4 +370,4 @@ See [`docs/benchmark.md`](benchmark.md) for more details.
 
 ## Dropped / Deprioritised
 
-**Fortran portage** — relevant only for legacy HPC centres (Météo-France, aerospace CFD, weather modelling). Low ROI for general numerical simulation roles. Can be reconsidered if a specific target requires it.
+**Fortran portage** - relevant only for legacy HPC centres (Météo-France, aerospace CFD, weather modelling). Low ROI for general numerical simulation roles. Can be reconsidered if a specific target requires it.

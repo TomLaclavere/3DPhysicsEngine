@@ -1,4 +1,1 @@
 *.ipynb linguist-generated=true
-# Strip notebook outputs and kernel metadata on commit (enable once per clone, see README)
-*.ipynb filter=nbstripout
-*.ipynb diff=ipynb

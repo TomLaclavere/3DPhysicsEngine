@@ -41,3 +41,20 @@ jobs:
 
       - name: Run tests
         run: ctest --test-dir build --output-on-failure -j$(nproc)
+
+  notebooks:
+    # Notebooks must be committed without outputs: same hook as on `git commit` (.pre-commit-config.yaml)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Check notebooks have no outputs
+        run: |
+          pip install pre-commit
+          pre-commit run nbstripout --all-files --show-diff-on-failure

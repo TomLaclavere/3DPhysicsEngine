@@ -33,7 +33,7 @@ ctest --test-dir build -j --output-on-failure
 - `scripts/` wraps build, test, coverage, benchmarks and profiling (`--help` on each, reference
   in `scripts/USAGE.md`). Python deps for notebooks and reports: `pip install -r requirements.txt`.
 - Notebooks are committed without outputs nor kernel metadata: `.gitattributes` applies the
-  `nbstripout` filter, which each clone enables with `nbstripout --install` plus
+  `nbstripout` filter, which each clone enables with `nbstripout --install --attributes .gitattributes` plus
   `git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info"` (README).
 
 ## Code layout conventions

@@ -119,12 +119,18 @@ pip install -r requirements.txt
 ```
 
 Once per clone, enable the `nbstripout` git filter declared in `.gitattributes`: notebooks are then
-committed without outputs nor kernel metadata, so running them leaves `git status` clean:
+committed without outputs nor kernel metadata, so running them adds no diff. `--attributes
+.gitattributes` keeps the filter tied to the tracked file (by default `--install` writes it to
+`.git/info/attributes`, which applies to every branch):
 
 ```bash
-nbstripout --install
+nbstripout --install --attributes .gitattributes
 git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info"
 ```
+
+After running a notebook, `git status` may still list it while `git diff` shows nothing: the file
+size changed, so git does not re-check it through the filter. `git add` clears it, and stages
+nothing.
 
 Build, test, run an example:
 

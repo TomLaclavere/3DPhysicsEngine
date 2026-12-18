@@ -8,7 +8,7 @@
  * Because the force is smooth, the integrator convergence order is visible -
  * unlike the impulse benchmark where O(dt) contact-timing error hides it.
  *
- * Parameters: sphere z0=20 m, radius=2 m, mass=1 kg, k=10000 N/m, zeta=0.05
+ * Parameters: sphere z0=20 m, diameter=2 m (radius 1 m), mass=1 kg, k=10000 N/m, zeta=0.05
  *   - Analytical stability limit (spring): dt < 2/sqrt(k/m) = 0.02 s (Euler/Verlet)
  *                                          dt < 2*sqrt(2)/sqrt(k/m) = 0.028 s (RK4)
  *
@@ -48,7 +48,8 @@
 //  Scene constants (match these in the notebook's analytical section)
 // ============================================================================
 static constexpr decimal Z0     = 20_d;   // initial sphere centre height (m)
-static constexpr decimal RADIUS = 2_d;    // sphere radius (m)
+static constexpr decimal DIAMETER = 2_d;              // sphere diameter (m): what the Sphere constructor takes
+static constexpr decimal RADIUS   = 0.5_d * DIAMETER; // sphere radius (m): contact when centre z < RADIUS
 static constexpr decimal MASS   = 1_d;    // sphere mass (kg)
 static constexpr decimal G      = 9.81_d; // gravitational acceleration (m/s²)
 static constexpr decimal K_REF  = 1e4_d;  // stiffness for tests 1 & 3 (N/m)
@@ -70,7 +71,7 @@ static inline decimal computeEnergy(const Sphere& sphere)
 
 static Sphere* makeSphere(decimal k, decimal zeta)
 {
-    auto* s = new Sphere(Vector3D(0_d, 0_d, Z0), RADIUS, MASS);
+    auto* s = new Sphere(Vector3D(0_d, 0_d, Z0), DIAMETER, MASS);
     s->setIsFixed(false);
     s->setStiffnessCst(k);
     s->setDampingCst(zeta);
@@ -89,7 +90,7 @@ struct ConvResult
 {
     decimal maxHeightError;       // relative error vs reference peaks
     decimal maxEnergyDrift;       // max |E(t) − E0| / E0
-    decimal maxFlightEnergyDrift; // same, only during free-flight phases
+    decimal maxFlightEnergyDrift; // max |E(t) − E_takeoff| / E_takeoff, only during free-flight phases
     decimal cpuUs;
     int     bounceCount;
     bool    stable;
@@ -188,6 +189,7 @@ static ConvResult runConvergence(const std::string& solver, decimal dt, size_t m
     const decimal FLIGHT_THR   = RADIUS * 1.05_d;
     const decimal v_impact     = std::sqrt(2_d * G * (Z0 - RADIUS));
     decimal       E_flight_ref = E0;
+    bool          inFlight     = true; // the sphere starts in free fall
 
     ConvResult result;
     result.maxHeightError       = 0_d;
@@ -233,8 +235,6 @@ static ConvResult runConvergence(const std::string& solver, decimal dt, size_t m
             result.bounceCount++;
             bounced = true;
             curPeak = z;
-            if (E > 0_d)
-                E_flight_ref = E;
         }
 
         // Apex - compare height against reference
@@ -258,13 +258,25 @@ static ConvResult runConvergence(const std::string& solver, decimal dt, size_t m
         if (drift > result.maxEnergyDrift)
             result.maxEnergyDrift = drift;
 
-        // Flight energy drift (integrator error between bounces)
-        if (z > FLIGHT_THR && E_flight_ref > 0_d)
+        // Flight energy drift (integrator error between bounces). The reference is the energy at
+        // take-off, the first step above FLIGHT_THR after a contact: at the bounce itself most of the
+        // energy is stored in the contact spring, which computeEnergy() does not count.
+        if (z > FLIGHT_THR)
         {
-            const decimal fd = commonMaths::absVal((E - E_flight_ref) / E_flight_ref);
-            if (fd > result.maxFlightEnergyDrift)
-                result.maxFlightEnergyDrift = fd;
+            if (!inFlight)
+            {
+                inFlight     = true;
+                E_flight_ref = E;
+            }
+            if (E_flight_ref > 0_d)
+            {
+                const decimal fd = commonMaths::absVal((E - E_flight_ref) / E_flight_ref);
+                if (fd > result.maxFlightEnergyDrift)
+                    result.maxFlightEnergyDrift = fd;
+            }
         }
+        else
+            inFlight = false;
 
         if (recordEnergy && (ctr % recordEvery == 0))
         {

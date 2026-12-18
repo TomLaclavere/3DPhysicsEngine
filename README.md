@@ -129,8 +129,9 @@ git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_in
 ```
 
 After running a notebook, `git status` may still list it while `git diff` shows nothing: the file
-size changed, so git does not re-check it through the filter. `git add` clears it, and stages
-nothing.
+size changed, so git does not re-check it through the filter. `./scripts/refresh_notebooks.sh`
+clears every such notebook (it runs `git add` only on notebooks with no diff, which stages
+nothing) and keeps the outputs on disk.
 
 Build, test, run an example:
 
@@ -176,6 +177,7 @@ Command-line flags: `--gravity`, `--timestep`, `--duration`, `--iters`, `--solve
 | `profile.sh` | perf + MAQAO + MALT profiling |
 | `benchmark_and_profile.sh` | `benchmark.sh` then `profile.sh` |
 | `physics_benchmark.sh` | Physics validation benchmarks and their notebook reports |
+| `refresh_notebooks.sh` | Clear run notebooks that `git status` lists without a diff |
 
 ## Tools
 

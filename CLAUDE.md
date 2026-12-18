@@ -35,6 +35,7 @@ ctest --test-dir build -j --output-on-failure
 - Notebooks are committed without outputs nor kernel metadata: `.gitattributes` applies the
   `nbstripout` filter, which each clone enables with `nbstripout --install --attributes .gitattributes` plus
   `git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info"` (README).
+  Run notebooks that `git status` lists with an empty `git diff`: `./scripts/refresh_notebooks.sh`.
 
 ## Code layout conventions
 

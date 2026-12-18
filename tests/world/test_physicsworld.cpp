@@ -94,6 +94,22 @@ TEST(PhysicsWorldTest, Initialise)
     EXPECT_VECTOR_EQ(world.getGravityAcc(), Vector3D(0_d, 0_d, -Config::get().getGravity()));
 }
 
+TEST(PhysicsWorldTest, InitialiseReleasesObjects)
+{
+    PhysicsWorld world;
+    world.addObject(new Sphere(Vector3D(0_d), 1_d, 1_d));
+    world.addObject(new Sphere(Vector3D(5_d, 0_d, 0_d), 1_d, 1_d));
+
+    // Objects are owned by the world: initialise() must free them (checked under ASan/Valgrind).
+    world.initialise();
+    EXPECT_EQ(world.getObjectCount(), 0u);
+
+    // Ids restart from 0 after a reset.
+    Sphere* s = new Sphere(Vector3D(0_d), 1_d, 1_d);
+    world.addObject(s);
+    EXPECT_EQ(world.findById(0), s);
+}
+
 // --------------------------------------------------------------------------
 //  Gravity application
 // --------------------------------------------------------------------------

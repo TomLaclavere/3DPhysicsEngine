@@ -123,7 +123,8 @@ void PhysicsWorld::initialise()
 {
     isRunning    = false;
     nextObjectId = 0;
-    objects.clear();
+    motionFiles.clear();
+    clearObjects();
 
     solver     = parseSolver(config.getSolver());
     timeStep   = config.getTimeStep();

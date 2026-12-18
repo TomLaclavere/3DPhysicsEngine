@@ -281,6 +281,24 @@ TEST(CollisionResponseTest, SpherePlaneCollision)
     EXPECT_VECTOR_EQ(Vector3D(0_d, 0_d, 10_d), sphere.getVelocity());
 }
 
+// Plane passed first: the narrow phase swaps the pair, so contact.A is the sphere, not the first argument.
+// Position correction must still push the sphere out of the plane, not deeper into it.
+TEST(CollisionResponseTest, PlaneSpherePositionCorrectionOrder)
+{
+    Plane  plane(Vector3D(0_d, 0_d, 0_d), Vector3D(10_d, 10_d, 0_d), Vector3D(0_d, 0_d, 1_d));
+    Sphere sphere(Vector3D(0_d, 0_d, 0.4_d), 1_d); // radius 0.5: penetration 0.1 > slop
+
+    plane.setMass(0_d); // immovable
+    sphere.setMass(1_d);
+
+    Contact contact;
+    EXPECT_TRUE(plane.computeCollision(sphere, contact));
+
+    reboundCollision(plane, sphere, contact);
+
+    EXPECT_GT(sphere.getPosition().getZ(), 0.4_d);
+}
+
 // Sphere vs AABB
 TEST(CollisionResponseTest, SphereAABBCollision)
 {

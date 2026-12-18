@@ -17,9 +17,10 @@ void positionCorrection(Object& A, Object& B, Contact& contact, decimal percent,
     if (invMassSum <= 0_d)
         return;
 
+    // Orient n from B toward A: the narrow phase may have swapped the pair (contact.A == &B)
     Vector3D n = contact.normal;
-    // if ((A.getPosition() - B.getPosition()).dotProduct(n) < 0_d)
-    //     n = -n;
+    if ((A.getPosition() - B.getPosition()).dotProduct(n) < 0_d)
+        n = -n;
 
     decimal  correctionMag = (std::max(contact.penetration - slop, 0_d) / invMassSum) * percent;
     Vector3D correction    = n * correctionMag;

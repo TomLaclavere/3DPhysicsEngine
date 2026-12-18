@@ -501,8 +501,11 @@ bool NarrowCollision::computeContact(const Plane& p1, const Plane& p2, Contact& 
     if (commonMaths::approxGreaterThan(t0, t1))
         return false;
 
+    Vector3D normal = planeNormal2;
+    if ((p1.getPosition() - p2.getPosition()).dotProduct(normal) < 0_d)
+        normal = -normal;
     contact.position    = P0 + dir * ((t0 + t1) * 0.5_d);
-    contact.normal      = planeNormal2;
+    contact.normal      = normal;
     contact.penetration = 0_d;
     contact.A           = &p1;
     contact.B           = &p2;

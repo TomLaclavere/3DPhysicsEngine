@@ -26,6 +26,7 @@ __pycache__/
 *.data.old
 *.script
 *.txt
+!/requirements.txt
 
 # Profiling tool output (benchmarks/performance/{maqao,malt}/profile_*.sh) — ignored by
 # directory rather than extension: MAQAO's oneview pass writes .json/.html/.lua files and

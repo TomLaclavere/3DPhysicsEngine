@@ -98,9 +98,25 @@ sudo pacman -S --needed base-devel cmake git yaml-cpp            # Arch
 ```
 
 Optional: `qt6-base-dev` / `qt6-base` for the GUI, `gcovr` for coverage, `doxygen graphviz`
-for the documentation, `clang ninja` as an alternative toolchain. The 3D viewer downloads
-raylib at configure time and needs the OpenGL/X11 development packages (on Ubuntu:
-`libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev`).
+for the documentation, `clang ninja` as an alternative toolchain.
+
+The 3D viewer is built by default: it downloads raylib at configure time and needs the
+OpenGL/X11 development packages, otherwise CMake stops with an error such as `RandR headers not
+found`. Install them, or configure with `-D3DPE_BUILD_VIEWER=OFF` to skip the viewer:
+
+```bash
+sudo apt install -y libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev   # Ubuntu
+sudo pacman -S --needed mesa libx11 libxrandr libxinerama libxcursor libxi                            # Arch
+```
+
+Python packages, for the plots, notebooks and benchmark reports (`python/`, `examples/*/*.ipynb`,
+`benchmarks/`), optionally in a dedicated conda environment:
+
+```bash
+conda create -n 3dpe python=3.12 -y   # optional
+conda activate 3dpe                   # optional
+pip install -r requirements.txt
+```
 
 Build, test, run an example:
 

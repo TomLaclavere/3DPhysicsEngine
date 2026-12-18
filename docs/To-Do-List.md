@@ -30,6 +30,7 @@ While the roadmap outlines the major phases and tasks, this To-Do list captures 
 - [ ] Broad phase (branch `broad-phase`)
     - [x] Benchmark scene: random 3D cloud, mixed sizes, collisions; separate N and dt sweeps
     - [x] Fill the `docs/performance_logs.md` row once the sweep and `profile.sh` have run
+    - [ ] **Next:** stale broad-phase pairs in contact-force mode (see ROADMAP, Phase 6): Verlet and RK4 evaluate forces on moved positions with the start-of-step pairs, so contacts that begin during the step are missed at the later stages. Fix (fresh pairs per evaluation, or a per-step margin on the bounds) + regression test
     - [ ] Open the pull request: CI only runs on `main` and pull requests to it
     - [ ] Grid cells sized on 2 × the largest diameter (`getMaxValue() * 2` on a size that is already a diameter): try 1 diameter
     - [ ] Sweep & prune intervals use the bounding sphere of the size (`getNorm() * 0.5`), √3 too wide for spheres

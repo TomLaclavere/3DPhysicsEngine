@@ -1,0 +1,8 @@
+# Git hooks run on `git commit` (enable once per clone: `pre-commit install`) and in CI.
+repos:
+  # Notebooks are committed without outputs nor kernel metadata (cell sources only)
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.2
+    hooks:
+      - id: nbstripout
+        args: [--extra-keys, "metadata.kernelspec metadata.language_info"]

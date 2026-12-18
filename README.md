@@ -118,13 +118,17 @@ conda activate 3dpe                   # optional
 pip install -r requirements.txt
 ```
 
-Once per clone, enable the `nbstripout` git filter declared in `.gitattributes`: notebooks are then
-committed without outputs nor kernel metadata, so running them leaves `git status` clean:
+Notebooks are committed without outputs (cell sources only). Once per clone, enable the git
+hook defined in [`.pre-commit-config.yaml`](.pre-commit-config.yaml):
 
 ```bash
-nbstripout --install
-git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info"
+pre-commit install
 ```
+
+On `git commit`, the hook strips outputs and kernel metadata from the staged notebooks. If it
+changed a notebook, the commit stops: `git add` the notebook and commit again. Run it on every
+notebook with `pre-commit run --all-files`. CI runs the same check and fails if a notebook has
+outputs.
 
 Build, test, run an example:
 

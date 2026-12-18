@@ -5,4 +5,4 @@ pandas
 matplotlib
 plotly
 jupyter
-nbstripout
+pre-commit

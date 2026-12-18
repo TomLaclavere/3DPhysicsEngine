@@ -118,6 +118,14 @@ conda activate 3dpe                   # optional
 pip install -r requirements.txt
 ```
 
+Once per clone, enable the `nbstripout` git filter declared in `.gitattributes`: notebooks are then
+committed without outputs nor kernel metadata, so running them leaves `git status` clean:
+
+```bash
+nbstripout --install
+git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info"
+```
+
 Build, test, run an example:
 
 ```bash

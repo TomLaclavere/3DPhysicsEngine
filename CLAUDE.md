@@ -32,6 +32,9 @@ ctest --test-dir build -j --output-on-failure
   `.clang-tidy`, enabled in the build with `-D3DPE_ENABLE_CLANG_TIDY=ON`.
 - `scripts/` wraps build, test, coverage, benchmarks and profiling (`--help` on each, reference
   in `scripts/USAGE.md`). Python deps for notebooks and reports: `pip install -r requirements.txt`.
+- Notebooks are committed without outputs nor kernel metadata: `.gitattributes` applies the
+  `nbstripout` filter, which each clone enables with `nbstripout --install` plus
+  `git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info"` (README).
 
 ## Code layout conventions
 

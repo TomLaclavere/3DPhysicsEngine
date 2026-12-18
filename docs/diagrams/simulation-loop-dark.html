@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One time step of PhysicsWorld</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #2d3142;
+      --color-ink:     #f5f5f5;
+      --color-muted:   #bfc0c0;
+      --color-accent:  #b79cf0;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .scroll { overflow-x: auto; }
+    svg { width: 100%; min-width: 1000px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Simulation loop · 3DPE</p>
+    <h1>One time step of PhysicsWorld</h1>
+
+    <div class="scroll">
+    <svg viewBox="0 0 1000 808" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="simulation-loop-dark-title simulation-loop-dark-desc">
+      <title id="simulation-loop-dark-title">One time step of PhysicsWorld</title>
+      <desc id="simulation-loop-dark-desc">Each step runs the broad phase once, then either resolves collisions with impulses before integrating gravity, or integrates gravity plus spring-damper contact forces, and records the state.</desc>
+      <defs>
+        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="0.9" fill="rgba(245,245,245,0.10)"/>
+        </pattern>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bfc0c0"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b79cf0"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#739fdf"/></marker>
+      </defs>
+
+        <rect width="100%" height="100%" fill="#2d3142"/>
+        <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
+
+        <path d="M 500,96 V 128" fill="none" stroke="#b79cf0" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 500,192 V 224" fill="none" stroke="#b79cf0" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 380,268 H 268 Q 260,268 260,276 V 344" fill="none" stroke="#b79cf0" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 620,268 H 732 Q 740,268 740,276 V 344" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 260,408 V 440" fill="none" stroke="#b79cf0" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 260,504 V 536" fill="none" stroke="#b79cf0" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 740,408 V 536" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 260,600 V 616 Q 260,624 268,624 H 472 Q 480,624 480,632 V 648" fill="none" stroke="#b79cf0" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 740,600 V 616 Q 740,624 732,624 H 528 Q 520,624 520,632 V 648" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 380,680 H 88 Q 80,680 80,672 V 76 Q 80,68 88,68 H 400" fill="none" stroke="#bfc0c0" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <rect x="274" y="248" width="84" height="12" rx="2" fill="#2d3142"/>
+        <text x="316" y="257" fill="#b79cf0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">TRUE (DEFAULT)</text>
+        <rect x="666" y="248" width="36" height="12" rx="2" fill="#2d3142"/>
+        <text x="684" y="257" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">FALSE</text>
+        <rect x="514" y="202" width="36" height="12" rx="2" fill="#2d3142"/>
+        <text x="532" y="211" fill="#b79cf0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PAIRS</text>
+        <rect x="96" y="196" width="56" height="12" rx="2" fill="#2d3142"/>
+        <text x="124" y="205" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">NEXT STEP</text>
+        <rect x="400" y="40" width="200" height="56" rx="6" fill="#2d3142"/>
+        <rect x="400" y="40" width="200" height="56" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="408" y="48" width="32" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="424" y="57" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LOOP</text>
+        <text x="500" y="72" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Next time step</text>
+        <text x="500" y="88" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">run(): cpt ≤ maxIter &amp;&amp; isRunning</text>
+        <rect x="380" y="128" width="240" height="64" rx="6" fill="#2d3142"/>
+        <rect x="380" y="128" width="240" height="64" rx="6" fill="rgba(183,156,240,0.08)" stroke="#b79cf0" stroke-width="1"/>
+        <rect x="388" y="136" width="36" height="12" rx="2" fill="transparent" stroke="rgba(183,156,240,0.50)" stroke-width="0.8"/>
+        <text x="406" y="145" fill="#b79cf0" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BROAD</text>
+        <text x="500" y="158" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Broad phase</text>
+        <text x="500" y="174" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">updateBroadPhase() → pairs (i&lt;j)</text>
+        <text x="500" y="188" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">computed once per step</text>
+        <polygon points="500,224 620,268 500,312 380,268" fill="#2d3142"/>
+        <polygon points="500,224 620,268 500,312 380,268" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="500" y="266" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Impulse mode?</text>
+        <text x="500" y="282" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">simplifiedCollision</text>
+        <rect x="140" y="344" width="240" height="64" rx="6" fill="#2d3142"/>
+        <rect x="140" y="344" width="240" height="64" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="148" y="352" width="44" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="170" y="361" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">IMPULSE</text>
+        <text x="260" y="380" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Reset + gravity</text>
+        <text x="260" y="396" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">acc = 0 · applyGravityForces()</text>
+        <rect x="140" y="440" width="240" height="64" rx="6" fill="#2d3142"/>
+        <rect x="140" y="440" width="240" height="64" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="148" y="448" width="44" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="170" y="457" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">IMPULSE</text>
+        <text x="260" y="470" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Collision response</text>
+        <text x="260" y="486" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">computeCollision (narrow phase)</text>
+        <text x="260" y="500" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">reboundCollision: position + impulse</text>
+        <rect x="140" y="536" width="240" height="64" rx="6" fill="#2d3142"/>
+        <rect x="140" y="536" width="240" height="64" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="148" y="544" width="44" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="170" y="553" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">IMPULSE</text>
+        <text x="260" y="572" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Integrate, gravity only</text>
+        <text x="260" y="588" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Euler · Verlet · RK4</text>
+        <rect x="620" y="344" width="240" height="64" rx="6" fill="#2d3142"/>
+        <rect x="620" y="344" width="240" height="64" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="628" y="352" width="36" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="646" y="361" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">FORCE</text>
+        <text x="740" y="374" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Accelerations</text>
+        <text x="740" y="390" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">acc = 0 · gravity · applyContact()</text>
+        <text x="740" y="404" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">narrow + spring-damper + friction</text>
+        <rect x="620" y="536" width="240" height="64" rx="6" fill="#2d3142"/>
+        <rect x="620" y="536" width="240" height="64" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="628" y="544" width="36" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="646" y="553" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">FORCE</text>
+        <text x="740" y="566" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Integrate</text>
+        <text x="740" y="582" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Euler · Verlet · RK4</text>
+        <text x="740" y="596" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 · 2 · 4 force evaluations</text>
+        <rect x="380" y="648" width="240" height="64" rx="6" fill="#2d3142"/>
+        <rect x="380" y="648" width="240" height="64" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="388" y="656" width="40" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="408" y="665" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">OUTPUT</text>
+        <text x="500" y="678" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Record state</text>
+        <text x="500" y="694" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">saveMotionCSV(t), if save = true</text>
+        <text x="500" y="708" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">buffered, flushed every 500 rows</text>
+        <line x1="40" y1="744" x2="920" y2="744" stroke="rgba(245,245,245,0.10)" stroke-width="0.8"/>
+        <text x="40" y="760" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+        <rect x="40" y="776" width="14" height="10" rx="2" fill="rgba(183,156,240,0.08)" stroke="#b79cf0" stroke-width="1"/>
+        <text x="60" y="784" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Broad phase (focal)</text>
+        <rect x="196" y="776" width="14" height="10" rx="2" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="216" y="784" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Step</text>
+        <line x1="280" y1="782" x2="308" y2="782" stroke="#b79cf0" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="316" y="784" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Default path (impulses)</text>
+        <line x1="472" y1="782" x2="500" y2="782" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="508" y="784" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Force-based path</text>
+        <line x1="628" y1="782" x2="656" y2="782" stroke="#bfc0c0" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="664" y="784" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Loop back</text>
+        <polygon points="760,782 772,776 784,782 772,788" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="792" y="785" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Decision (diamond)</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

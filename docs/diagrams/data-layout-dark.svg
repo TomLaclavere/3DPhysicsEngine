@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1000" height="664" viewBox="0 0 1000 664" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="data-layout-dark-title data-layout-dark-desc" id="data-layout-dark-root">
+      <title id="data-layout-dark-title">How 3DPhysicsEngine stores bodies in memory</title>
+      <desc id="data-layout-dark-desc">PhysicsWorld owns a vector of pointers to heap-allocated polymorphic Object records of 296 bytes; broad-phase pairs, integrator arrays, contacts and CSV rows refer to them by index or pointer.</desc>
+      <defs>
+      <style>#data-layout-dark-root { --color-paper:   #2d3142;
+      --color-ink:     #f5f5f5;
+      --color-muted:   #bfc0c0;
+      --color-accent:  #b79cf0;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #data-layout-dark-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #data-layout-dark-root .scroll { overflow-x: auto; }</style>
+        <pattern id="data-layout-dark-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="0.9" fill="#f5f5f5" fill-opacity="0.10"/>
+        </pattern>
+        <marker id="data-layout-dark-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bfc0c0"/></marker>
+        <marker id="data-layout-dark-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b79cf0"/></marker>
+        <marker id="data-layout-dark-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#739fdf"/></marker>
+      </defs>
+
+        <rect width="100%" height="100%" fill="#2d3142"/>
+        <rect width="100%" height="100%" fill="url(#data-layout-dark-dots)" opacity="0.55"/>
+
+        <path d="M 240,112 H 340" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#data-layout-dark-arrow)"/>
+        <path d="M 140,64 V 44 Q 140,36 148,36 H 852 Q 860,36 860,44 V 64" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#data-layout-dark-arrow)"/>
+        <path d="M 760,112 H 660" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#data-layout-dark-arrow)"/>
+        <path d="M 860,200 V 160" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#data-layout-dark-arrow)"/>
+        <path d="M 500,160 V 216" fill="none" stroke="#b79cf0" stroke-width="1.4" marker-end="url(#data-layout-dark-arrow-accent)"/>
+        <path d="M 200,216 V 196 Q 200,188 208,188 H 412 Q 420,188 420,180 V 160" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#data-layout-dark-arrow)"/>
+        <path d="M 240,400 H 310" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#data-layout-dark-arrow)"/>
+        <path d="M 760,400 H 690" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#data-layout-dark-arrow)"/>
+        <rect x="274" y="94" width="32" height="12" rx="2" fill="#2d3142"/>
+        <text x="290" y="103" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">OWNS</text>
+        <rect x="428" y="18" width="144" height="12" rx="2" fill="#2d3142"/>
+        <text x="500" y="27" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">OWNS (BROADPHASE VARIANT)</text>
+        <rect x="686" y="94" width="48" height="12" rx="2" fill="#2d3142"/>
+        <text x="710" y="103" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">INDICES</text>
+        <rect x="876" y="174" width="40" height="12" rx="2" fill="#2d3142"/>
+        <text x="896" y="183" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BUILDS</text>
+        <rect x="510" y="182" width="84" height="12" rx="2" fill="#2d3142"/>
+        <text x="552" y="191" fill="#b79cf0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ONE HEAP BLOCK</text>
+        <rect x="272" y="170" width="76" height="12" rx="2" fill="#2d3142"/>
+        <text x="310" y="179" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SAME INDEX I</text>
+        <rect x="251" y="382" width="48" height="12" rx="2" fill="#2d3142"/>
+        <text x="275" y="391" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">OBJECT*</text>
+        <rect x="701" y="382" width="48" height="12" rx="2" fill="#2d3142"/>
+        <text x="725" y="391" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">OBJECT*</text>
+        <rect x="40" y="64" width="200" height="96" rx="6" fill="#2d3142"/>
+        <rect x="40" y="64" width="200" height="96" rx="6" fill="#b79cf0" stroke="#b79cf0" stroke-width="1" fill-opacity="0.08"/>
+        <rect x="48" y="72" width="36" height="12" rx="2" fill="none" stroke="#b79cf0" stroke-width="0.8" stroke-opacity="0.50"/>
+        <text x="66" y="81" fill="#b79cf0" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">WORLD</text>
+        <text x="140" y="110" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PhysicsWorld</text>
+        <text x="140" y="126" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">owns every Object</text>
+        <text x="140" y="140" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">deleted by clearObjects()</text>
+        <rect x="340" y="64" width="320" height="96" rx="6" fill="#2d3142"/>
+        <rect x="340" y="64" width="320" height="96" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="348" y="72" width="40" height="12" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="368" y="81" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">VECTOR</text>
+        <text x="500" y="116" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle"></text>
+        <text x="500" y="132" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle"></text>
+        <text x="500" y="94" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">std::vector&lt;Object*&gt; objects</text>
+        <text x="500" y="110" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">contiguous, 8 B per entry</text>
+        <rect x="364" y="120" width="40" height="20" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="384" y="133" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">[0]</text>
+        <rect x="412" y="120" width="40" height="20" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="432" y="133" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">[1]</text>
+        <rect x="460" y="120" width="40" height="20" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="480" y="133" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">[2]</text>
+        <rect x="508" y="120" width="40" height="20" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="528" y="133" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">[3]</text>
+        <rect x="556" y="120" width="40" height="20" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="576" y="133" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">...</text>
+        <rect x="604" y="120" width="40" height="20" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="624" y="133" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">[n-1]</text>
+        <rect x="760" y="64" width="200" height="96" rx="6" fill="#2d3142"/>
+        <rect x="760" y="64" width="200" height="96" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="768" y="72" width="36" height="12" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="786" y="81" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BROAD</text>
+        <text x="860" y="110" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Broad-phase pairs</text>
+        <text x="860" y="126" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">vector&lt;pair&lt;size_t,size_t&gt;&gt;</text>
+        <text x="860" y="140" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">(i, j) indices, rebuilt each step</text>
+        <rect x="760" y="200" width="200" height="80" rx="6" fill="#2d3142"/>
+        <rect x="760" y="200" width="200" height="80" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="768" y="208" width="36" height="12" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="786" y="217" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BROAD</text>
+        <text x="860" y="238" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Broad-phase state</text>
+        <text x="860" y="254" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Grid: hash map cell → indices</text>
+        <text x="860" y="268" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SAP: vector&lt;Interval&gt;</text>
+        <rect x="40" y="216" width="200" height="96" rx="6" fill="#2d3142"/>
+        <rect x="40" y="216" width="200" height="96" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="48" y="224" width="44" height="12" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="70" y="233" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SCRATCH</text>
+        <text x="140" y="262" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Integrator arrays</text>
+        <text x="140" y="278" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">prevAcc · nextAcc (Verlet)</text>
+        <text x="140" y="292" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">s0 · k1..k4 (RK4, per call)</text>
+        <rect x="40" y="360" width="200" height="80" rx="6" fill="#2d3142"/>
+        <rect x="40" y="360" width="200" height="80" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="48" y="368" width="36" height="12" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="66" y="377" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STACK</text>
+        <text x="140" y="398" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Contact</text>
+        <text x="140" y="414" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">72 B per candidate pair</text>
+        <text x="140" y="428" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">normal · depth · A, B</text>
+        <rect x="760" y="360" width="200" height="80" rx="6" fill="#2d3142"/>
+        <rect x="760" y="360" width="200" height="80" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="768" y="368" width="40" height="12" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="788" y="377" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BUFFER</text>
+        <text x="860" y="398" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">MotionCSV rows</text>
+        <text x="860" y="414" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">flushed every 500 rows</text>
+        <text x="860" y="428" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">time · Object* · pos · vel · acc</text>
+        <rect x="310" y="216" width="380" height="340" rx="6" fill="#2d3142"/>
+        <rect x="310" y="216" width="380" height="340" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="318" y="224" width="40" height="12" rx="2" fill="none" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="338" y="233" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">HEAP</text>
+        <text x="500" y="248" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Object, one heap block per body</text>
+        <text x="322" y="272" fill="#949eb2" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.14em">FIELD</text>
+        <text x="410" y="272" fill="#949eb2" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.14em">TYPE</text>
+        <text x="512" y="272" fill="#949eb2" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.14em">BYTES</text>
+        <text x="524" y="272" fill="#949eb2" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.14em">USED IN THE STEP</text>
+        <line x1="318" y1="278" x2="682" y2="278" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.12"/>
+        <text x="322" y="294" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">vptr</text>
+        <text x="410" y="294" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace"></text>
+        <text x="512" y="294" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">8</text>
+        <text x="524" y="294" fill="#949eb2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">virtual dispatch</text>
+        <rect x="314" y="300" width="372" height="20" rx="2" fill="#b79cf0" fill-opacity="0.12"/>
+        <text x="322" y="314" fill="#b79cf0" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">position</text>
+        <text x="410" y="314" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vector3D</text>
+        <text x="512" y="314" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">24</text>
+        <text x="524" y="314" fill="#949eb2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">integrate · broad · narrow</text>
+        <text x="322" y="334" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">normal</text>
+        <text x="410" y="334" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vector3D</text>
+        <text x="512" y="334" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">24</text>
+        <text x="524" y="334" fill="#949eb2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">plane tests</text>
+        <text x="322" y="354" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">size</text>
+        <text x="410" y="354" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vector3D</text>
+        <text x="512" y="354" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">24</text>
+        <text x="524" y="354" fill="#949eb2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">broad · narrow</text>
+        <rect x="314" y="360" width="372" height="20" rx="2" fill="#b79cf0" fill-opacity="0.12"/>
+        <text x="322" y="374" fill="#b79cf0" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">velocity</text>
+        <text x="410" y="374" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vector3D</text>
+        <text x="512" y="374" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">24</text>
+        <text x="524" y="374" fill="#949eb2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">integrate · response</text>
+        <rect x="314" y="380" width="372" height="20" rx="2" fill="#b79cf0" fill-opacity="0.12"/>
+        <text x="322" y="394" fill="#b79cf0" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">acceleration</text>
+        <text x="410" y="394" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vector3D</text>
+        <text x="512" y="394" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">24</text>
+        <text x="524" y="394" fill="#949eb2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">integrate</text>
+        <text x="322" y="414" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">force</text>
+        <text x="410" y="414" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vector3D</text>
+        <text x="512" y="414" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">24</text>
+        <text x="322" y="434" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">torque</text>
+        <text x="410" y="434" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vector3D</text>
+        <text x="512" y="434" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">24</text>
+        <text x="322" y="454" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">mass</text>
+        <text x="410" y="454" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">decimal</text>
+        <text x="512" y="454" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">8</text>
+        <text x="524" y="454" fill="#949eb2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">response · contact force</text>
+        <text x="322" y="474" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">material</text>
+        <text x="410" y="474" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Material</text>
+        <text x="512" y="474" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">72</text>
+        <text x="524" y="474" fill="#949eb2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">restitution · contact law</text>
+        <text x="322" y="494" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">fixed · id</text>
+        <text x="410" y="494" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">bool · uint</text>
+        <text x="512" y="494" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">8</text>
+        <text x="524" y="494" fill="#949eb2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">fixed bodies skipped</text>
+        <text x="322" y="514" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">name</text>
+        <text x="410" y="514" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">std::string</text>
+        <text x="512" y="514" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">32</text>
+        <line x1="318" y1="522" x2="682" y2="522" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.12"/>
+        <text x="322" y="538" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">total</text>
+        <text x="512" y="538" fill="#f5f5f5" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">296</text>
+        <text x="524" y="538" fill="#949eb2" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">in double (float: 192 B)</text>
+        <text x="500" y="584" fill="#bfc0c0" font-size="13" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="middle">Each integrator loop follows objects[i] to a separate heap block and uses 72 of its 296 bytes.</text>
+        <line x1="40" y1="604" x2="960" y2="604" stroke="#f5f5f5" stroke-width="0.8" stroke-opacity="0.10"/>
+        <text x="40" y="620" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+        <rect x="40" y="636" width="14" height="10" rx="2" fill="#b79cf0" stroke="#b79cf0" stroke-width="1" fill-opacity="0.08"/>
+        <text x="60" y="644" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Owner</text>
+        <rect x="136" y="636" width="14" height="10" rx="2" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="156" y="644" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Container or record</text>
+        <rect x="296" y="636" width="14" height="10" rx="2" fill="#b79cf0" fill-opacity="0.12"/>
+        <text x="316" y="644" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Integrator state (pos, vel, acc)</text>
+        <line x1="476" y1="642" x2="504" y2="642" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#data-layout-dark-arrow)"/>
+        <text x="512" y="644" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Owns, points to or indexes</text>
+        <text x="960" y="644" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif" text-anchor="end">Sphere, AABB: 296 B · Plane: 360 B (224 B float)</text>
+    </svg>

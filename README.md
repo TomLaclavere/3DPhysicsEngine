@@ -50,6 +50,44 @@ data/materials/  YAML material presets
 scripts/         build, test, coverage, benchmark and profiling scripts
 ```
 
+## Architecture
+
+Four diagrams, drawn from the code (sources in [`docs/diagrams/`](docs/diagrams/)).
+
+**Modules and dependencies.** Executables drive `PhysicsWorld`, which calls the broad phase, the
+objects and the narrow phase and response, all built on the mathematics layer.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.svg">
+  <img alt="Module architecture of 3DPhysicsEngine: executables, PhysicsWorld, collision, objects, utilities and mathematics" src="docs/diagrams/architecture-light.svg">
+</picture>
+
+**One time step.** `PhysicsWorld::integrate()` runs the broad phase once, then resolves contacts
+either with impulses before integration (default) or with spring-damper contact forces at each
+force evaluation of the integrator.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/simulation-loop-dark.svg">
+  <img alt="Flowchart of one simulation step: broad phase, impulse or force-based branch, integration, CSV recording" src="docs/diagrams/simulation-loop-light.svg">
+</picture>
+
+**Data layout.** Bodies are polymorphic `Object` records allocated one per heap block and owned
+by `PhysicsWorld` through a `std::vector<Object*>` (array of structures through pointers).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/data-layout-dark.svg">
+  <img alt="Memory layout: vector of Object pointers, the 296-byte Object record, and the containers that refer to it" src="docs/diagrams/data-layout-light.svg">
+</picture>
+
+**Performance benchmark pipeline.** `scripts/benchmark.sh` builds a scalar and an optimised
+profile, times one shared scenario with an in-house harness and Google Benchmark, and turns the
+results into a PDF report.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/benchmark-pipeline-dark.svg">
+  <img alt="Performance benchmark pipeline: driver script, build profiles, shared scenario, two timing tools, results and report" src="docs/diagrams/benchmark-pipeline-light.svg">
+</picture>
+
 ## Quick start
 
 Dependencies (Ubuntu / Arch):

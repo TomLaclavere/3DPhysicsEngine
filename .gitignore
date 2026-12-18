@@ -39,7 +39,3 @@ benchmarks/performance/results_gbench/
 
 # Reference results kept in git (see benchmarks/performance/baseline/README.md)
 !benchmarks/performance/baseline/**
-
-# Claude
-CLAUDE.md
-graphify*

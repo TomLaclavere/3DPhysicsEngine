@@ -118,20 +118,17 @@ conda activate 3dpe                   # optional
 pip install -r requirements.txt
 ```
 
-Once per clone, enable the `nbstripout` git filter declared in `.gitattributes`: notebooks are then
-committed without outputs nor kernel metadata, so running them adds no diff. `--attributes
-.gitattributes` keeps the filter tied to the tracked file (by default `--install` writes it to
-`.git/info/attributes`, which applies to every branch):
+Notebooks are committed without outputs (cell sources only). Once per clone, enable the git
+hook defined in [`.pre-commit-config.yaml`](.pre-commit-config.yaml):
 
 ```bash
-nbstripout --install --attributes .gitattributes
-git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info"
+pre-commit install
 ```
 
-After running a notebook, `git status` may still list it while `git diff` shows nothing: the file
-size changed, so git does not re-check it through the filter. `./scripts/refresh_notebooks.sh`
-clears every such notebook (it runs `git add` only on notebooks with no diff, which stages
-nothing) and keeps the outputs on disk.
+On `git commit`, the hook strips outputs and kernel metadata from the staged notebooks. If it
+changed a notebook, the commit stops: `git add` the notebook and commit again. Run it on every
+notebook with `pre-commit run --all-files`. CI runs the same check and fails if a notebook has
+outputs.
 
 Build, test, run an example:
 
@@ -177,7 +174,6 @@ Command-line flags: `--gravity`, `--timestep`, `--duration`, `--iters`, `--solve
 | `profile.sh` | perf + MAQAO + MALT profiling |
 | `benchmark_and_profile.sh` | `benchmark.sh` then `profile.sh` |
 | `physics_benchmark.sh` | Physics validation benchmarks and their notebook reports |
-| `refresh_notebooks.sh` | Clear run notebooks that `git status` lists without a diff |
 
 ## Tools
 

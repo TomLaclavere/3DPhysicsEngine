@@ -237,22 +237,6 @@ orchestrator offers.
 
 ---
 
-## refresh_notebooks.sh
-
-Usage: ./scripts/refresh_notebooks.sh [options]
-
-Clears notebooks that `git status` lists as modified only because they were run. The nbstripout
-filter strips outputs and kernel metadata, so such a notebook has no diff, but its size changed and
-git does not re-check it through the filter. `git add` on a notebook with no diff stages nothing:
-it only updates the index, so `git status` stops listing it. Outputs stay in the files on disk.
-
-Notebooks with a real diff (code or markdown changed) are left untouched and listed.
-
-Options:
-  -h, --help    Show this help message
-
----
-
 ## run.sh
 
 Usage: ./scripts/run.sh [options] [cmake-args...] -- [app-args...]

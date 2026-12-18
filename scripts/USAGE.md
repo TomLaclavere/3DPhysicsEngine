@@ -7,7 +7,6 @@ This repository provides small, robust scripts in `scripts/` to simplify common 
 - `coverage.sh` - build and generate coverage (HTML or console)
 - `clean.sh` - remove the build directory
 - `physics_benchmark.sh` - run the physics validation benchmarks and their notebooks
-- `refresh_notebooks.sh` - clear run notebooks that `git status` lists without a diff (nbstripout)
 
 `benchmark.sh`, `profile.sh` and `benchmark_and_profile.sh` are documented in
 [`benchmarks/performance/BENCHMARK_TOOLS_GUIDE.md`](../benchmarks/performance/BENCHMARK_TOOLS_GUIDE.md).

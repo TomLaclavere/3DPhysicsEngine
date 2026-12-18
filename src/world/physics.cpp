@@ -187,7 +187,7 @@ Vector3D Physics::computeNormalForces(const Object& obj1, const Object& obj2, Co
  *
  * Approximated using a Coulomb-like model:
  * \f[ F_t = -\mu |N| \hat{t} \f]
- * where \f$ \hat{t} \f$ is the unit tangent of relative motion.
+ * where \f$ \hat{t} \f$ is the unit tangent of the motion of obj1 relative to obj2.
  *
  * @param obj1 First object.
  * @param obj2 Second object.
@@ -204,7 +204,7 @@ Vector3D Physics::computeFrictionForce(const Object& obj1, const Object& obj2, C
     decimal mu_s = 1.1_d * mu; // Static friction ~ 10% higher than dynamic one
 
     Vector3D n         = contact.normal;
-    Vector3D v_rel     = obj2.getVelocity() - obj1.getVelocity();
+    Vector3D v_rel     = obj1.getVelocity() - obj2.getVelocity(); // sliding of obj1 relative to obj2
     Vector3D v_tan     = v_rel - v_rel.dotProduct(n) * n;
     decimal  v_tan_mag = v_tan.getNorm();
 

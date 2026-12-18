@@ -22,6 +22,7 @@ TEST(ConfigTest, DefaultValue)
     EXPECT_DECIMAL_EQ(config.getTimeStep(), 0.01_d);
     EXPECT_DECIMAL_EQ(config.getSimulationDuration(), 10_d);
     EXPECT_EQ(config.getMaxIterations(), 1000);
+    EXPECT_EQ(config.getBroadCollision(), "Brut");
     EXPECT_TRUE(config.getVerbose());
 }
 

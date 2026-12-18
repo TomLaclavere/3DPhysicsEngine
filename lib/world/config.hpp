@@ -25,7 +25,7 @@ private:
     decimal     simulationDuration     = 10_d;   // simulation duration in seconds
     std::size_t maxIterations          = static_cast<std::size_t>(std::round(simulationDuration / timeStep));
     std::string solver                 = "Euler";
-    std::string broadCollision         = "Pairs";
+    std::string broadCollision         = "Brut";
     bool        verbose                = true;
     bool        save                   = false;
     bool        useSimplifiedCollision = true;

@@ -50,6 +50,44 @@ data/materials/  YAML material presets
 scripts/         build, test, coverage, benchmark and profiling scripts
 ```
 
+## Architecture
+
+Four diagrams, drawn from the code (sources in [`docs/diagrams/`](docs/diagrams/)).
+
+**Modules and dependencies.** Executables drive `PhysicsWorld`, which calls the broad phase, the
+objects and the narrow phase and response, all built on the mathematics layer.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.svg">
+  <img alt="Module architecture of 3DPhysicsEngine: executables, PhysicsWorld, collision, objects, utilities and mathematics" src="docs/diagrams/architecture-light.svg">
+</picture>
+
+**One time step.** `PhysicsWorld::integrate()` runs the broad phase once, then resolves contacts
+either with impulses before integration (default) or with spring-damper contact forces at each
+force evaluation of the integrator.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/simulation-loop-dark.svg">
+  <img alt="Flowchart of one simulation step: broad phase, impulse or force-based branch, integration, CSV recording" src="docs/diagrams/simulation-loop-light.svg">
+</picture>
+
+**Data layout.** Bodies are polymorphic `Object` records allocated one per heap block and owned
+by `PhysicsWorld` through a `std::vector<Object*>` (array of structures through pointers).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/data-layout-dark.svg">
+  <img alt="Memory layout: vector of Object pointers, the 296-byte Object record, and the containers that refer to it" src="docs/diagrams/data-layout-light.svg">
+</picture>
+
+**Performance benchmark pipeline.** `scripts/benchmark.sh` builds a scalar and an optimised
+profile, times one shared scenario with an in-house harness and Google Benchmark, and turns the
+results into a PDF report.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/benchmark-pipeline-dark.svg">
+  <img alt="Performance benchmark pipeline: driver script, build profiles, shared scenario, two timing tools, results and report" src="docs/diagrams/benchmark-pipeline-light.svg">
+</picture>
+
 ## Quick start
 
 Dependencies (Ubuntu / Arch):
@@ -60,9 +98,33 @@ sudo pacman -S --needed base-devel cmake git yaml-cpp            # Arch
 ```
 
 Optional: `qt6-base-dev` / `qt6-base` for the GUI, `gcovr` for coverage, `doxygen graphviz`
-for the documentation, `clang ninja` as an alternative toolchain. The 3D viewer downloads
-raylib at configure time and needs the OpenGL/X11 development packages (on Ubuntu:
-`libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev`).
+for the documentation, `clang ninja` as an alternative toolchain.
+
+The 3D viewer is built by default: it downloads raylib at configure time and needs the
+OpenGL/X11 development packages, otherwise CMake stops with an error such as `RandR headers not
+found`. Install them, or configure with `-D3DPE_BUILD_VIEWER=OFF` to skip the viewer:
+
+```bash
+sudo apt install -y libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev   # Ubuntu
+sudo pacman -S --needed mesa libx11 libxrandr libxinerama libxcursor libxi                            # Arch
+```
+
+Python packages, for the plots, notebooks and benchmark reports (`python/`, `examples/*/*.ipynb`,
+`benchmarks/`), optionally in a dedicated conda environment:
+
+```bash
+conda create -n 3dpe python=3.12 -y   # optional
+conda activate 3dpe                   # optional
+pip install -r requirements.txt
+```
+
+Once per clone, enable the `nbstripout` git filter declared in `.gitattributes`: notebooks are then
+committed without outputs nor kernel metadata, so running them leaves `git status` clean:
+
+```bash
+nbstripout --install
+git config filter.nbstripout.extrakeys "metadata.kernelspec metadata.language_info"
+```
 
 Build, test, run an example:
 

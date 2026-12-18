@@ -158,7 +158,12 @@ See [`docs/benchmark.md`](benchmark.md) for more details.
 - [x] **Broad-phase acceleration** *(algorithmic: O(N²) → ~O(N), largest gain at large N)*:
   - [x] Uniform spatial grid or sweep-and-prune instead of testing every pair
   - [x] Extend the benchmark sweep to N = 10³ - 10⁴
-- [ ] **Google Benchmark** *(next step; compared with the in-house benchmark, `scripts/benchmark.sh`)*:
+- [ ] **Stale broad-phase pairs in contact-force mode** *(next step; correctness, before further optimisation)*:
+  - [ ] `integrate()` runs the broad phase once per step, but Verlet (2 evaluations) and RK4 (4) call `computeAccelerations()` on moved positions with the start-of-step pairs: a contact that begins during the step gets no force at the later stages
+  - [ ] Measured on a head-on elastic sphere collision: energy is gained, and the error is 10-40× larger than with fresh pairs (Verlet dt = 1e-4: 5.7e-5 vs 6.7e-6; RK4 dt = 1e-4: 5.1e-5 vs 1.4e-6)
+  - [ ] Fix: either re-run the broad phase before each evaluation, or widen the broad-phase bounds by a per-step margin (|v|·dt + ½|a|·dt²) so one pair list covers the whole step; compare the cost with `scripts/benchmark.sh`
+  - [ ] Regression test (elastic head-on collision, |v_rel| conserved) and rerun the `Contact_Forces` physics benchmark
+- [ ] **Google Benchmark** *(compared with the in-house benchmark, `scripts/benchmark.sh`)*:
   - [x] Add it with CMake `FetchContent`, behind an option (`3DPE_BUILD_GBENCH`)
   - [x] Benchmark one simulation step on the same random 3D cloud scene, per broad phase, N from 1 to 10⁴: both tools call the same functions (`benchmarks/performance/scenario.hpp`), including the timed one (`runSteps`), same points run by `scripts/benchmark.sh`
   - [x] Compare with `scripts/benchmark.sh` at the same (solver, broad phase, dt, N): step time, run-to-run variation, total run duration; explain the differences (warm-up, number of iterations, timer, `DoNotOptimize`)

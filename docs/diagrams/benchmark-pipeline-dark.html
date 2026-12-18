@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3DPhysicsEngine performance benchmark pipeline</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #2d3142;
+      --color-ink:     #f5f5f5;
+      --color-muted:   #bfc0c0;
+      --color-accent:  #b79cf0;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .scroll { overflow-x: auto; }
+    svg { width: 100%; min-width: 1080px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Benchmark pipeline · 3DPE</p>
+    <h1>Performance benchmark pipeline</h1>
+
+    <div class="scroll">
+    <svg viewBox="0 0 1080 712" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="benchmark-pipeline-dark-title benchmark-pipeline-dark-desc">
+      <title id="benchmark-pipeline-dark-title">3DPhysicsEngine performance benchmark pipeline</title>
+      <desc id="benchmark-pipeline-dark-desc">benchmark.sh builds a scalar and an optimised profile, runs two parameter sweeps of one shared sphere scenario through an in-house timer and Google Benchmark, and turns the CSV and JSON results into plots and a PDF report; profiling with perf, MAQAO and MALT is a separate next step.</desc>
+      <defs>
+        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="0.9" fill="rgba(245,245,245,0.10)"/>
+        </pattern>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bfc0c0"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b79cf0"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#739fdf"/></marker>
+      </defs>
+
+        <rect width="100%" height="100%" fill="#2d3142"/>
+        <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
+
+        <rect x="104" y="200" width="872" height="168" rx="8" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.10)" stroke-width="0.8"/>
+        <rect x="480" y="204" width="152" height="12" rx="2" fill="#2d3142"/>
+        <text x="556" y="213" fill="#949eb2" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">RUN · PINNED TO ONE P-CORE</text>
+        <path d="M 500,96 H 700" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 280,152 V 232" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 460,152 V 176 Q 460,184 468,184 H 752 Q 760,184 760,192 V 232" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 880,152 V 232" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 760,56 V 40 Q 760,32 752,32 H 168 Q 160,32 160,40 V 232" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 430,288 H 380" fill="none" stroke="#b79cf0" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 650,288 H 700" fill="none" stroke="#b79cf0" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 320,344 V 400" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 760,344 V 400" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 440,472 V 528" fill="none" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 980,112 H 1032 Q 1040,112 1040,120 V 564 Q 1040,572 1032,572 H 1000" fill="none" stroke="#bfc0c0" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <rect x="580" y="78" width="40" height="12" rx="2" fill="#2d3142"/>
+        <text x="600" y="87" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BUILDS</text>
+        <rect x="294" y="196" width="36" height="12" rx="2" fill="#2d3142"/>
+        <text x="312" y="205" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">FLAGS</text>
+        <rect x="594" y="166" width="36" height="12" rx="2" fill="#2d3142"/>
+        <text x="612" y="175" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">FLAGS</text>
+        <rect x="406" y="14" width="108" height="12" rx="2" fill="#2d3142"/>
+        <text x="460" y="23" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SCALAR + OPTIMISED</text>
+        <rect x="888" y="196" width="56" height="12" rx="2" fill="#2d3142"/>
+        <text x="916" y="205" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">OPTIMISED</text>
+        <rect x="387" y="270" width="36" height="12" rx="2" fill="#2d3142"/>
+        <text x="405" y="279" fill="#b79cf0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SCENE</text>
+        <rect x="657" y="270" width="36" height="12" rx="2" fill="#2d3142"/>
+        <text x="675" y="279" fill="#b79cf0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SCENE</text>
+        <rect x="336" y="366" width="24" height="12" rx="2" fill="#2d3142"/>
+        <text x="348" y="375" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CSV</text>
+        <rect x="772" y="366" width="32" height="12" rx="2" fill="#2d3142"/>
+        <text x="788" y="375" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">JSON</text>
+        <rect x="454" y="494" width="36" height="12" rx="2" fill="#2d3142"/>
+        <text x="472" y="503" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PLOTS</text>
+        <rect x="948" y="440" width="80" height="12" rx="2" fill="#2d3142"/>
+        <text x="988" y="449" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SAME BINARIES</text>
+        <rect x="200" y="56" width="300" height="96" rx="6" fill="#2d3142"/>
+        <rect x="200" y="56" width="300" height="96" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="208" y="64" width="40" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="228" y="73" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DRIVER</text>
+        <text x="350" y="94" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">scripts/benchmark.sh</text>
+        <text x="350" y="112" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">N sweep: 3 broad phases × N = 1…10 000</text>
+        <text x="350" y="126" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">dt sweep: 3 solvers × 5 dt, N = 100</text>
+        <text x="350" y="140" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CPU governor set to performance</text>
+        <rect x="700" y="56" width="280" height="96" rx="6" fill="#2d3142"/>
+        <rect x="700" y="56" width="280" height="96" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="708" y="64" width="36" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="726" y="73" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BUILD</text>
+        <text x="840" y="94" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Two build profiles</text>
+        <text x="840" y="112" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">scalar: -O2 -fno-tree-vectorize -fno-inline</text>
+        <text x="840" y="126" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">optimised: -O3 -march=native</text>
+        <text x="840" y="140" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Release · no tests, no examples</text>
+        <rect x="120" y="232" width="260" height="112" rx="6" fill="#2d3142"/>
+        <rect x="120" y="232" width="260" height="112" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="128" y="240" width="48" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="152" y="249" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">IN-HOUSE</text>
+        <text x="250" y="270" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">benchmark_Performance</text>
+        <text x="250" y="288" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 warmup + 5 timed runs, wall clock</text>
+        <text x="250" y="302" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">fresh world per run, build untimed</text>
+        <text x="250" y="316" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">per-step spread: ~500 timed batches</text>
+        <text x="250" y="330" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FLOP estimate (Brut) · peak RSS</text>
+        <rect x="430" y="232" width="220" height="112" rx="6" fill="#2d3142"/>
+        <rect x="430" y="232" width="220" height="112" rx="6" fill="rgba(183,156,240,0.08)" stroke="#b79cf0" stroke-width="1"/>
+        <rect x="438" y="240" width="40" height="12" rx="2" fill="transparent" stroke="rgba(183,156,240,0.50)" stroke-width="0.8"/>
+        <text x="458" y="249" fill="#b79cf0" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SHARED</text>
+        <text x="540" y="270" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Scenario</text>
+        <text x="540" y="288" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">random spheres, seed 42</text>
+        <text x="540" y="302" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">diameters 1-8 · 10 % volume</text>
+        <text x="540" y="316" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">impulse collisions</text>
+        <text x="540" y="330" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">timed call: runSteps()</text>
+        <rect x="700" y="232" width="260" height="112" rx="6" fill="#2d3142"/>
+        <rect x="700" y="232" width="260" height="112" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="708" y="240" width="40" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="728" y="249" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">GBENCH</text>
+        <text x="830" y="270" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">benchmark_GBench</text>
+        <text x="830" y="288" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Google Benchmark</text>
+        <text x="830" y="302" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">optimised profile, N sweep only</text>
+        <text x="830" y="316" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Iterations(1) × Repetitions(5)</text>
+        <rect x="240" y="400" width="600" height="72" rx="6" fill="#2d3142"/>
+        <rect x="240" y="400" width="600" height="72" rx="6" fill="rgba(245,245,245,0.05)" stroke="#bfc0c0" stroke-width="1"/>
+        <rect x="248" y="408" width="44" height="12" rx="2" fill="transparent" stroke="rgba(191,192,192,0.50)" stroke-width="0.8"/>
+        <text x="270" y="417" fill="#bfc0c0" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">RESULTS</text>
+        <text x="540" y="438" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Result files</text>
+        <text x="540" y="456" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">results_scalar/ + results/benchmark.csv: one row per point, 20 columns · results_gbench/*.json</text>
+        <rect x="240" y="528" width="400" height="96" rx="6" fill="#2d3142"/>
+        <rect x="240" y="528" width="400" height="96" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="248" y="536" width="40" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="268" y="545" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">REPORT</text>
+        <text x="440" y="566" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">benchmark_analysis.py</text>
+        <text x="440" y="584" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">wall time · step time · step CV · scalar → optimised speedup</text>
+        <text x="440" y="598" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">each vs dt and vs N · broad-phase step time and gain</text>
+        <text x="440" y="612" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">→ results/benchmark_report.pdf</text>
+        <rect x="700" y="528" width="300" height="96" rx="6" fill="#2d3142"/>
+        <rect x="700" y="528" width="300" height="96" rx="6" fill="rgba(245,245,245,0.02)" stroke="rgba(245,245,245,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="708" y="536" width="52" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.30)" stroke-width="0.8"/>
+        <text x="734" y="545" fill="#949eb2" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">NEXT STEP</text>
+        <text x="850" y="566" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">scripts/profile.sh</text>
+        <text x="850" y="584" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">perf · MAQAO · MALT</text>
+        <text x="850" y="598" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">→ profiling_analysis.py</text>
+        <text x="850" y="612" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">→ profiling_report.pdf</text>
+        <line x1="40" y1="656" x2="1040" y2="656" stroke="rgba(245,245,245,0.10)" stroke-width="0.8"/>
+        <text x="40" y="672" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+        <rect x="40" y="688" width="14" height="10" rx="2" fill="rgba(183,156,240,0.08)" stroke="#b79cf0" stroke-width="1"/>
+        <text x="60" y="696" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Shared scenario</text>
+        <rect x="176" y="688" width="14" height="10" rx="2" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="196" y="696" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Script or executable</text>
+        <rect x="336" y="688" width="14" height="10" rx="2" fill="rgba(245,245,245,0.05)" stroke="#bfc0c0" stroke-width="1"/>
+        <text x="356" y="696" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Result files</text>
+        <line x1="448" y1="694" x2="476" y2="694" stroke="#b79cf0" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="484" y="696" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Same scene in both tools</text>
+        <line x1="640" y1="694" x2="668" y2="694" stroke="#bfc0c0" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="676" y="696" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Drives / produces</text>
+        <line x1="792" y1="694" x2="820" y2="694" stroke="#bfc0c0" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="828" y="696" fill="#bfc0c0" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Manual next step</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

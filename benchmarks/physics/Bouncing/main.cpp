@@ -11,8 +11,8 @@
  *   - Bounce count          : number of bounces detected
  *
  * Analytical reference for peak heights:
- *   Sphere: z0=20, radius=2, v0=0, g=9.81, restitution e=0.9
- *   Contact when z_centre = radius  =>  effective drop height = z0 - radius = 18
+ *   Sphere: z0=20, diameter=2 (radius=1), v0=0, g=9.81, restitution e=0.9
+ *   Contact when z_centre = radius  =>  effective drop height = z0 - radius = 19
  *   Peak after bounce n (1-indexed) : z_peak(n) = radius + (z0 - radius) * e^(2n)
  *
  * Two CSV files are produced:
@@ -94,7 +94,7 @@ SimResult simulation(const std::string& solver, decimal timestep, int maxiter, b
     PhysicsWorld world(config);
     auto* ground = new Plane(Vector3D(0_d), Vector3D(50_d, 50_d, 0_d), Vector3D(0_d, 0_d, 1_d));
     auto* sphere =
-        new Sphere(Vector3D(0_d, 0_d, 20_d), 2_d, 1_d); // radius=2, mass=1, v0=(0,0,0)
+        new Sphere(Vector3D(0_d, 0_d, 20_d), 2_d, 1_d); // diameter=2 (radius 1), mass=1, v0=(0,0,0)
 
     sphere->setIsFixed(false);
     sphere->setRestitutionCst(0.9_d);
@@ -104,7 +104,7 @@ SimResult simulation(const std::string& solver, decimal timestep, int maxiter, b
 
     // Analytical parameters (read from the actual sphere to stay consistent)
     const decimal z0          = sphere->getPosition().getZ(); // 20
-    const decimal radius      = sphere->getRadius();          // 2
+    const decimal radius      = sphere->getRadius();          // 1
     const decimal restitution = sphere->getRestitutionCst();  // 0.9
 
     // Initial energy reference

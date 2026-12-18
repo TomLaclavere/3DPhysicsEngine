@@ -1,0 +1,8 @@
+# Python packages for the plots, notebooks and benchmark reports
+# (python/, examples/*/*.ipynb, benchmarks/). Install with: pip install -r requirements.txt
+numpy
+pandas
+matplotlib
+plotly
+jupyter
+nbstripout

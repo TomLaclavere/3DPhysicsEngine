@@ -87,6 +87,11 @@ TEST(NarrowCollisionTest, NarrowPlaneCollision)
     // Intersecting at angle
     EXPECT_TRUE(plane.computeCollision(Plane(Vector3D(2_d, 2_d, 0_d), Vector3D(2_d), Vector3D(0_d, 0_d, 1_d)),
                                        contact));
+
+    // Non-parallel intersection: the normal points from B toward A (contact.hpp convention)
+    EXPECT_TRUE(plane.computeCollision(
+        Plane(Vector3D(-0.5_d, 0_d, 0_d), Vector3D(2_d), Vector3D(-1_d, 0_d, 0_d)), contact));
+    EXPECT_VECTOR_EQ(contact.normal, Vector3D(1_d, 0_d, 0_d));
 }
 
 // ----------------------- X vs Y Collisions -----------------------

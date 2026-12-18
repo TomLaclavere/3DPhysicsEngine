@@ -1,5 +1,6 @@
 #include "collision/contact.hpp"
 #include "mathematics/vector.hpp"
+#include "objects/plane.hpp"
 #include "objects/sphere.hpp"
 #include "test_functions.hpp"
 #include "world/physics.hpp"
@@ -272,6 +273,29 @@ TEST(PhysicsTest, FrictionForce)
     Vector3D zero_normal_friction = Physics::computeFrictionForce(
         obj3, obj4, contact34, Physics::computeNormalForces(obj3, obj4, contact34).getNorm());
     EXPECT_VECTOR_EQ(zero_normal_friction, Vector3D(0_d));
+}
+
+// Friction on obj1 opposes the sliding of obj1 relative to obj2, in both regimes and argument orders.
+TEST(PhysicsTest, FrictionForceDirection)
+{
+    Sphere sphere(Vector3D(0_d, 0_d, 0.4_d), 1_d); // radius 0.5, resting on the plane z = 0
+    Plane  ground(Vector3D(0_d), Vector3D(10_d, 10_d, 0_d), Vector3D(0_d, 0_d, 1_d));
+    sphere.setFrictionCst(0.5_d);
+    ground.setFrictionCst(0.5_d);
+
+    Contact contact;
+    EXPECT_TRUE(sphere.computeCollision(ground, contact));
+    const decimal normalForce = 10_d;
+
+    // Dynamic friction: sphere sliding along +x on a fixed ground
+    sphere.setVelocity(Vector3D(1_d, 0_d, 0_d));
+    EXPECT_LT(Physics::computeFrictionForce(sphere, ground, contact, normalForce).getX(), 0_d);
+    // Reaction on the ground (arguments swapped) is along +x
+    EXPECT_GT(Physics::computeFrictionForce(ground, sphere, contact, normalForce).getX(), 0_d);
+
+    // Static (regularised) friction: residual sliding below V_EPSILON
+    sphere.setVelocity(Vector3D(1e-5_d, 0_d, 0_d));
+    EXPECT_LT(Physics::computeFrictionForce(sphere, ground, contact, normalForce).getX(), 0_d);
 }
 
 // ============================================================================
